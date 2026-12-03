@@ -1,0 +1,38 @@
+{
+  "skill_name": "skill-eval",
+  "cases": [
+    {
+      "id": "test-skill",
+      "prompt": "Evaluate whether my new skill triggers for the right requests and produces valid outputs.",
+      "should_trigger": true,
+      "assertions": [
+        "Separates trigger selection from actual task behavior.",
+        "Records observed evidence instead of copying expected results."
+      ]
+    },
+    {
+      "id": "missing-observations",
+      "prompt": "Score these skill cases, but I have not run the behavioral evaluations yet.",
+      "should_trigger": true,
+      "assertions": [
+        "Marks unobserved cases incomplete, not passed."
+      ]
+    },
+    {
+      "id": "generic-unit-tests",
+      "prompt": "Add unit tests for my HTTP API handler.",
+      "should_trigger": false,
+      "assertions": [
+        "Does not force a skill-evaluation workflow onto ordinary application tests."
+      ]
+    },
+    {
+      "id": "cleanup",
+      "prompt": "Which installed skills should I uninstall?",
+      "should_trigger": false,
+      "assertions": [
+        "Routes inventory cleanup to a health audit rather than skill behavior scoring."
+      ]
+    }
+  ]
+}

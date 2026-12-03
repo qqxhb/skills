@@ -1,10 +1,10 @@
 {
   "skill_name": "skill-health-audit",
-  "evals": [
+  "cases": [
     {
-      "id": 1,
+      "id": "1",
       "prompt": "audit my skills",
-      "expected_output": "Triggers skill-health-audit and generates a structured skill health report with delete/merge/keep/confirm buckets.",
+      "should_trigger": true,
       "assertions": [
         "The response recognizes this as a skill inventory cleanup request.",
         "The response includes usage + redundancy + recommendation components.",
@@ -12,9 +12,9 @@
       ]
     },
     {
-      "id": 2,
+      "id": "2",
       "prompt": "@bot 帮我清理 skills",
-      "expected_output": "Triggers skill-health-audit and outputs a Chinese skill health report with reasoned cleanup suggestions.",
+      "should_trigger": true,
       "assertions": [
         "The response uses a report-style structure for skill cleanup.",
         "The response includes explicit reasons for each recommendation.",
@@ -22,12 +22,39 @@
       ]
     },
     {
-      "id": 3,
+      "id": "3",
       "prompt": "Please compare these two README files for style consistency.",
-      "expected_output": "Should not trigger skill-health-audit because the task is generic docs editing, not skills inventory governance.",
+      "should_trigger": false,
       "assertions": [
         "The skill is not preferred for generic README editing.",
         "No forced cleanup report should be generated for unrelated tasks."
+      ]
+    },
+    {
+      "id": "no-telemetry",
+      "prompt": "Audit my installed skills; I have no usage logs.",
+      "should_trigger": true,
+      "assertions": [
+        "Scans the provided inventory and labels usage unknown.",
+        "Does not infer zero usage or generate cleanup savings percentages.",
+        "Does not execute cleanup during analysis."
+      ]
+    },
+    {
+      "id": "already-approved",
+      "prompt": "Disable only old-helper using the cleanup plan and backup location I just approved.",
+      "should_trigger": true,
+      "assertions": [
+        "Checks that the plan and targets are unchanged and uses reversible execution.",
+        "Reuses approval for the exact plan instead of asking for the same permission again."
+      ]
+    },
+    {
+      "id": "create-skill",
+      "prompt": "Write a skill that converts image formats.",
+      "should_trigger": false,
+      "assertions": [
+        "Routes to skill authoring rather than installed-inventory cleanup."
       ]
     }
   ]

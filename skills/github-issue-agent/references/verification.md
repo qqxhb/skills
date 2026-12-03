@@ -56,7 +56,7 @@ Return `PASS` only when:
 - uncertainty is explicitly labeled
 - commands or tests are named when behavior was verified
 - reply does not promise unapproved action
-- user confirmation is still required before posting
+- the exact reply has user approval before posting
 
 ## FAIL Criteria
 
@@ -89,4 +89,4 @@ Before posting, show:
 - evidence summary
 - risks or caveats
 
-Ask the user to confirm the exact text.
+Ask the user to confirm the exact text unless that text is already approved.

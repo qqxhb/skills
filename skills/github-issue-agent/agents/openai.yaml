@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Issue Agent"
+  short_description: "Triage issues and prepare verified changes"
+  default_prompt: "Use $github-issue-agent to analyze this issue and draft an evidence-backed reply for review."

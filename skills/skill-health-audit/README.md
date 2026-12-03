@@ -1,92 +1,32 @@
 # Skill Health Audit
 
-`skill-health-audit` helps you prune, merge, and retain skills using evidence instead of gut feel.
+Audit an actual installed-skills directory and generate a reviewable, reversible cleanup plan. See [SKILL.md](SKILL.md) and [methodology/input schema](references/methodology.md).
 
-It targets requests such as:
+Structure-only audit from the repository root:
 
-- `audit my skills`
-- `@bot 帮我清理 skills`
-- "Which skills are unused or redundant?"
-
-## What It Produces
-
-A report in this shape:
-
-- install/usage summary
-- long-unused skills
-- redundancy groups
-- keep/delete/merge/confirm buckets
-- estimated cleanup benefit
-- reversible disable script
-
-Example headline format:
-
-```text
-📊 Skill 健康报告（2026-06-06 扫描）
-总安装：42 个
-本月被使用：18 个
-长期未用：24 个（57%）
-冗余重复：3 组
-预计清理收益：context -15%, 选择准确率 +8%
+```bash
+python3 skills/skill-health-audit/scripts/generate_skill_health_report.py \
+  --skills-dir skills \
+  --output-report /tmp/skill-health-report.md \
+  --output-disable-script /tmp/disable-skills.sh
 ```
 
-## Core Modules
-
-1. 使用频率分析（7d/30d/90d）
-2. 效果评估（失败率、纠正迹象、token 占比）
-3. 冗余检测（描述相似度、共现、关键词重叠）
-4. 清理建议生成（带理由和风险标记）
-5. 一键执行（先生成脚本，确认后执行）
-
-## Suggested CLI
+Add aggregated usage data and a keep-list:
 
 ```bash
 python3 skills/skill-health-audit/scripts/generate_skill_health_report.py \
   --skills-dir skills \
   --logs skills/skill-health-audit/examples/sample-skill-usage.json \
-  --scan-date 2026-06-06 \
+  --keep github-issue-agent \
+  --scan-date 2026-12-03 \
   --output-report /tmp/skill-health-report.md \
   --output-disable-script /tmp/disable-skills.sh
 ```
 
-## Output Policy
+The sample is synthetic and is not real repository usage. Missing usage is unknown. The script rejects inconsistent counters and unsafe names, excludes uninstalled log entries, and only suggests disabling when an inactive skill has an installed active replacement declared in the input. Coverage claims still require review.
 
-- Never auto-delete skills during analysis.
-- Disable script must be reversible (move to backup folder).
-- Execute disable script only after explicit user confirmation.
+Generating the script does not execute it. After confirmation of the exact plan, `bash /tmp/disable-skills.sh --apply` moves selected folders to unique backups outside the skills discovery directory and generates `restore.sh`. The default backup root is a sibling named `.<skills-directory-name>-disabled`; `--backup-dir` can select another location outside the discovery root. Restore refuses to overwrite newly installed skills. Use package lifecycle tools for package-managed plugins.
 
-## Repository Layout
+The script consumes aggregate metrics, not arbitrary raw session logs. It does not automatically measure semantic overlap, quality trends, context savings, or selection accuracy. Such values must be measured separately or left unknown.
 
-```text
-skill-health-audit/
-├── README.md
-├── SKILL.md
-├── evals/
-│   └── evals.json
-├── examples/
-│   ├── sample-skill-usage.json
-│   └── sample-report.md
-├── references/
-│   └── methodology.md
-└── scripts/
-    └── generate_skill_health_report.py
-```
-
-## Verification
-
-Run:
-
-```bash
-python3 skills/skill-health-audit/scripts/generate_skill_health_report.py \
-  --skills-dir skills \
-  --logs skills/skill-health-audit/examples/sample-skill-usage.json \
-  --scan-date 2026-06-06 \
-  --output-report /tmp/skill-health-report.md \
-  --output-disable-script /tmp/disable-skills.sh
-```
-
-Expected:
-
-- report file exists and includes four recommendation buckets
-- disable script exists and includes backup move operations
-- all recommendation rows include reasons
+For regression checks, see the [root README](../../README.md). Cleanup tests execute only inside temporary fixture directories.

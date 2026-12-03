@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill Eval"
+  short_description: "Evaluate skill routing and task behavior"
+  default_prompt: "Use $skill-eval to design and score realistic regression cases for this skill."

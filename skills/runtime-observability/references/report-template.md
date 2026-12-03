@@ -13,7 +13,7 @@ Use this template unless the user asks for a different format.
 - Total tool calls: {tool_call_count}
 - Total model calls: {model_call_count}
 - Total tokens: {token_total_or_unknown}
-- Overall quality score: {score}/100
+- Overall quality score: {score}/100 or unknown (requires artifact/criteria evidence)
 
 ## Headline Findings
 - {finding_1}
@@ -44,15 +44,15 @@ Use this template unless the user asks for a different format.
 ## Quality Review
 
 ### Output compliance
-- Score: {score}/35
+- Score: {score}/35 or unknown
 - Notes: {notes}
 
 ### Factual grounding
-- Score: {score}/40
+- Score: {score}/40 or unknown
 - Notes: {notes}
 
 ### Scope discipline
-- Score: {score}/25
+- Score: {score}/25 or unknown
 - Notes: {notes}
 
 ## Issues

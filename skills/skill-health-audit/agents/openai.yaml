@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill Health Audit"
+  short_description: "Audit usage and plan reversible skill cleanup"
+  default_prompt: "Use $skill-health-audit to audit my installed skills and prepare a reversible cleanup plan."

@@ -43,7 +43,7 @@ For a question:
 2. Draft a direct answer.
 3. Include caveats when behavior depends on version, config, or environment.
 4. Run the verification gate.
-5. Ask the user before posting.
+5. Post only after approval of the exact reply text (reuse existing approval).
 
 ## Bug Handling
 
@@ -55,7 +55,7 @@ For a bug:
 4. Make the smallest fix.
 5. Run the smallest useful verification command.
 6. Summarize behavior before and after the fix.
-7. Ask before committing or opening a PR.
+7. Commit or open a PR when requested or approved; otherwise present the verified change for review.
 
 If the issue cannot be reproduced, report:
 
@@ -71,9 +71,9 @@ For a feature:
 1. Restate the requested capability and acceptance criteria.
 2. Identify the smallest compatible implementation path.
 3. Check existing architecture and conventions.
-4. Implement only after the user confirms the scope if the request is broad.
+4. Proceed with the requested scope; clarify only missing acceptance criteria that materially affect implementation.
 5. Add tests or examples that protect the new behavior.
-6. Ask before committing or opening a PR.
+6. Commit or open a PR when requested or approved; otherwise present the verified change for review.
 
 ## Duplicate Handling
 

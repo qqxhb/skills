@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 from typing import Any
@@ -60,17 +61,19 @@ def normalize_event(event: dict[str, Any], step: int) -> dict[str, Any]:
         ),
         "source_type": first_present(event, ["source_type"]),
         "session_id": first_present(event, ["session_id"]),
-        "raw": event,
+        "raw": event["raw"] if isinstance(event.get("raw"), dict) else event,
     }
+
+    for field in ("input_tokens", "output_tokens", "duration_ms"):
+        value = normalized[field]
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            normalized[field] = "unknown"
 
     if normalized["event_type"] == "unknown":
         if normalized["tool_name"] != "unknown":
             normalized["event_type"] = "tool_call"
         elif normalized["model"] != "unknown":
             normalized["event_type"] = "model_call"
-
-    if normalized["actor"] == "unknown":
-        normalized["actor"] = "agent"
 
     return normalized
 
@@ -105,7 +108,7 @@ def normalize_session_memory_event(event: dict[str, Any], step: int, session_id:
         "input_tokens": "unknown",
         "output_tokens": "unknown",
         "duration_ms": "unknown",
-        "status": "success",
+        "status": "unknown",
         "input_summary": event.get("intent", "unknown"),
         "output_summary": event.get("outcome", "unknown"),
         "source_type": "session_memory",
@@ -125,8 +128,8 @@ def load_json_payload(
 ) -> list[dict[str, Any]]:
     if isinstance(payload, list):
         events = payload
-    elif isinstance(payload, dict):
-        events = payload.get("events", [])
+    elif isinstance(payload, dict) and "events" in payload:
+        events = payload["events"]
     else:
         raise ValueError("Unsupported log payload")
 
@@ -160,15 +163,9 @@ def load_jsonl_payload(
             normalize_session_memory_event(event, idx, inferred_session_id)
             for idx, event in enumerate(events, start=1)
         ]
-    return [
-        enrich_normalized_event(
-            normalize_event(event, idx),
-            session_id=inferred_session_id,
-            default_source_type=default_source_type,
-        )
-        for idx, event in enumerate(events, start=1)
-        if isinstance(event, dict)
-    ]
+    return load_json_payload(
+        events, session_id=inferred_session_id, default_source_type=default_source_type
+    )
 
 
 def infer_session_id_from_path(path: Path) -> str:

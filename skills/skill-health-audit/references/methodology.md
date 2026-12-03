@@ -1,82 +1,48 @@
-# Skill Health Audit Methodology
+# Methodology and aggregate input
 
-This document defines how `skill-health-audit` derives recommendations.
+## Catalog and observations
 
-## Signals
+Scan direct, non-hidden directories containing `SKILL.md` under `--skills-dir`; do not follow symlinked skill directories. A directory name identifies the installed skill. Vendor/nested layouts require selecting the correct managed root first.
 
-### Usage signal
+`--logs` optionally accepts a JSON object:
 
-For each skill, compute call counts in windows:
+```json
+{
+  "skills": [{
+    "name": "old-helper",
+    "calls_7d": 0,
+    "calls_30d": 0,
+    "calls_90d": 1,
+    "last_used_days": 65,
+    "failure_rate": 0.0,
+    "corrections": 0,
+    "token_share": 0.01,
+    "covered_by": ["active-helper"],
+    "protected": false
+  }],
+  "redundancy_groups": [{
+    "skills": ["old-helper", "active-helper"],
+    "reason": "Supplied overlap claim; check capability differences."
+  }]
+}
+```
 
-- 7 days
-- 30 days
-- 90 days
+Metrics are optional; missing/null values stay unknown. Counts/age must be nonnegative integers, rates/shares in [0, 1], and counts must respect 7d ≤ 30d ≤ 90d. Age `0` means used today. Age must not contradict positive window counts. Do not convert absent observations into zero. If logs cover less than a window, do not claim a complete-window zero.
 
-Also compute:
+The script does not aggregate raw logs. Prepare aggregate metrics only when invocation timestamps, outcomes, observation window, and skill identity are available. Explain the source and observation coverage in the accompanying review. A supplied coverage relation is not independently proven by the script.
 
-- `last_used_days`
-- active flag in current month
+## Decisions
 
-### Effectiveness signal
+- Keep explicitly protected skills and those active in recent windows.
+- Flag potentially critical skills for manual review even when unused. Keywords are an incomplete fallback; use the keep-list or `protected` for known critical capabilities.
+- Suggest reversible disabling only with a known 30-day zero, last use at least 60 days ago, and an installed active declared replacement.
+- Unknown or insufficient evidence requires confirmation, not automatic cleanup.
+- Merge candidates must preserve distinct capabilities and routing boundaries. Similar descriptions or co-invocation alone do not demonstrate redundancy.
 
-From invocation outcomes and nearby turns:
+Failure rate, corrections, and token share are displayed as supplied signals, not a causal effectiveness score. Do not infer quality trends from a single aggregate period.
 
-- failure count and failure rate
-- correction count (post-invocation correction or retry)
-- token usage share
+Confidence is low for sparse observations and at most medium for aggregate-only reports. High confidence requires artifact/behavior review beyond this script. Report context savings and accuracy gains only when actually measured.
 
-### Redundancy signal
+## Execution
 
-Pairwise/group signal using:
-
-1. description similarity
-2. keyword overlap
-3. co-invocation frequency in same session
-
-## Recommendation Buckets
-
-### 强烈建议删除
-
-Typical criteria:
-
-- no usage in 60+ days
-- low unique capability evidence
-- covered by stronger frequently used skill(s)
-- low risk if disabled
-
-### 建议合并
-
-Typical criteria:
-
-- high overlap with 1+ neighbors
-- often co-invoked in same session
-- user can gain from one unified interface skill
-
-### 建议保留
-
-Typical criteria:
-
-- stable usage in 30d or 7d
-- high effectiveness signal
-- unique capability not covered elsewhere
-
-### 需要确认
-
-Typical criteria:
-
-- low recent usage but potentially critical when needed
-- emergency/security/compliance/incident classes
-- insufficient telemetry to decide safely
-
-## Confidence
-
-- high: all major signals available
-- medium: one dimension partial
-- low: sparse logs; mostly static analysis
-
-## Execution Safety
-
-Cleanup execution should be reversible:
-
-- move target skill folders into a timestamped backup directory
-- never permanently delete without a second explicit confirmation
+Review exact candidate names, replacement coverage, risks, and backup paths before approving execution. Backups live outside discovery roots; each batch is unique. Preflight all targets and refuse symlinks or missing manifests. Use the generated restore script to roll back; never overwrite a new installation. Hard deletion is outside this audit workflow.

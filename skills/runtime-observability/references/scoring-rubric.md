@@ -98,10 +98,10 @@ Apply these rules:
 
 - missing `duration_ms`: do not deduct from quality score by itself; instead disclose timing as partial or `unknown`
 - missing per-tool token attribution: do not fabricate tool token tables; keep the table and mark values as `unknown`
-- missing final artifact body: reduce `output compliance` only when the missing artifact prevents checking a required format detail
+- missing final artifact body or acceptance criteria: leave the affected score `unknown`; unavailable evidence is not an observed output defect
 - missing model name or tool name: keep the event, label it `unknown`, and lower confidence only if the missing identity affects the conclusion
 
-Only deduct score when the missing field blocks a required judgment, not merely because the dataset is imperfect.
+Only deduct score for demonstrated defects. If a required judgment is blocked, mark it unknown rather than assigning a deduction or a default perfect score.
 
 ## 6. Severity Levels
 

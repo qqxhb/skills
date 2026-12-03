@@ -1,0 +1,4 @@
+interface:
+  display_name: "Runtime Observability"
+  short_description: "Review recorded agent runs with evidence"
+  default_prompt: "Use $runtime-observability to review this session log for timeline, token usage, and evidence-backed improvements."
